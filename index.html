@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapi Learn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-mesh: radial-gradient(circle at 15% 12%, rgba(59, 130, 246, 0.16), transparent 45%),
+                 radial-gradient(circle at 85% 22%, rgba(99, 102, 241, 0.13), transparent 45%),
+                 radial-gradient(circle at 50% 88%, rgba(37, 99, 235, 0.12), transparent 50%),
+                 linear-gradient(165deg, #050811 0%, #090e1c 52%, #060913 100%);
+      --glass-bg: rgba(20, 26, 42, 0.66);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --pill-active: rgba(96, 118, 168, 0.36);
+      --accent: #3b82f6;
+    }
+
+    * {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-mesh);
+      background-color: #050811;
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100dvh;
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .card-22 {
+      border-radius: 22px;
+    }
+
+    .spring-btn {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .spring-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-pill-active {
+      background: var(--pill-active);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.28);
+      color: #ffffff !important;
+    }
+
+    input[type="range"].range-blue {
+      accent-color: #3b82f6;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .auto-scroll::-webkit-scrollbar { width: 3px; height: 3px; }
+    .auto-scroll::-webkit-scrollbar-track { background: transparent; }
+    .auto-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; transition: background 0.25s ease; }
+    .auto-scroll:hover::-webkit-scrollbar-thumb,
+    .auto-scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); }
+
+    #mobileDock {
+      transition: transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+      touch-action: none;
+    }
+
+    #mobileDock.dock-hidden {
+      transform: translateY(calc(100% + 28px));
+    }
+  </style>
+</head>
+<body class="pb-28 md:pb-12 auto-scroll">
+
+  <!-- Header Minimalis dengan Logo RL & Tulisan Rapi Learn Lebih Kecil -->
+  <header class="sticky top-0 z-30 bg-[#050811]/75 backdrop-blur-xl px-4 py-3.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 spring-btn">
+        <span class="text-xl font-extrabold italic tracking-tighter text-white leading-none">RL</span>
+        <span class="font-semibold text-[15px] tracking-tight text-white/95">Rapi Learn</span>
+      </button>
+
+      <nav class="hidden md:flex liquid-glass p-1 rounded-full gap-1">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-top px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 spring-btn">Beranda</button>
+        <button onclick="switchTab('materi')" data-nav="materi" class="nav-top px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 spring-btn">Materi</button>
+        <button onclick="switchTab('kuis')" data-nav="kuis" class="nav-top px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 spring-btn">Kuis</button>
+        <button onclick="switchTab('ai')" data-nav="ai" class="nav-top px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 spring-btn">Tanya AI</button>
+      </nav>
+
+      <button onclick="focusQuickAsk()" aria-label="Mode fokus belajar" class="w-9 h-9 rounded-full flex items-center justify-center text-white spring-btn">
+        <i data-lucide="moon" class="w-5 h-5 fill-current"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-1">
+
+    <!-- BERANDA -->
+    <section id="tab-home" class="space-y-6">
+      <div class="space-y-1.5 pt-1">
+        <h1 class="text-[32px] sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+          Selamat datang.
+        </h1>
+        <p class="text-[15px] sm:text-base text-slate-300/80">
+          Pelajari sesuatu yang baru hari ini.
+        </p>
+      </div>
+
+      <button onclick="continueLastStudy()" class="w-full text-left liquid-glass card-22 p-5 sm:p-6 space-y-4 spring-btn hover:border-blue-400/35">
+        <div class="text-sm font-medium text-slate-300/80">Lanjutkan belajar</div>
+        <div id="continueTopicTitle" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-none">
+          Manajemen
+        </div>
+        <div id="continueLevelSubtitle" class="text-[15px] font-medium text-slate-300/85">
+          Level 01 — Fundamental
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-2">
+          <div id="continueProgressBar" class="h-full rounded-full bg-[#3b82f6] transition-all duration-500" style="width: 58%"></div>
+        </div>
+      </button>
+
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+        <button onclick="openMateriAll()" class="liquid-glass card-22 py-3.5 px-2 flex flex-col items-center justify-center gap-2 spring-btn">
+          <i data-lucide="book-open" class="w-4 h-4 text-slate-200"></i>
+          <span class="text-xs font-medium text-slate-200">Materi</span>
+        </button>
+
+        <button onclick="switchTab('kuis')" class="liquid-glass card-22 py-3.5 px-2 flex flex-col items-center justify-center gap-2 spring-btn">
+          <i data-lucide="check-circle" class="w-4 h-4 text-slate-200"></i>
+          <span class="text-xs font-medium text-slate-200">Kuis</span>
+        </button>
+
+        <button onclick="openRoadmapModal()" class="liquid-glass card-22 py-3.5 px-2 flex flex-col items-center justify-center gap-2 spring-btn">
+          <i data-lucide="layers" class="w-4 h-4 text-slate-200"></i>
+          <span class="text-xs font-medium text-slate-200">Roadmap</span>
+        </button>
+
+        <button onclick="openFavorites()" class="liquid-glass card-22 py-3.5 px-2 flex flex-col items-center justify-center gap-2 spring-btn">
+          <i data-lucide="heart" class="w-4 h-4 text-slate-200"></i>
+          <span class="text-xs font-medium text-slate-200">Favorit</span>
+        </button>
+      </div>
+
+      <form onsubmit="submitFromHome(event)" class="pt-1">
+        <div class="liquid-glass card-22 p-2 pl-4 flex items-center gap-2.5 focus-within:border-blue-400/50">
+          <i data-lucide="sparkles" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <input id="homeAskInput" type="text" placeholder="Tanyakan kompetensi atau materi..." class="flex-1 bg-transparent text-sm text-white placeholder:text-slate-400 outline-none py-2" required />
+          <button type="submit" class="w-10 h-10 rounded-xl bg-[#3b82f6] hover:bg-blue-500 text-white flex items-center justify-center shrink-0 spring-btn">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- MATERI -->
+    <section id="tab-materi" class="hidden space-y-4">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Materi Pembelajaran</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Pilih bidang dan mulai belajar sekarang.</p>
+        </div>
+        <div class="liquid-glass px-3 py-1.5 rounded-full text-xs font-bold text-blue-400">
+          <span id="materiDoneCount">0</span>/<span id="materiTotalCount">0</span>
+        </div>
+      </div>
+
+      <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+      <div class="flex gap-2.5">
+        <div class="flex-1 liquid-glass card-22 px-3.5 py-2.5 flex items-center gap-2.5">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <input id="searchMateriInput" oninput="renderMateriList()" type="text" placeholder="Cari kompetensi..." class="w-full bg-transparent text-sm text-white placeholder:text-slate-400 outline-none" />
+        </div>
+        <button onclick="openCreateAiModal()" class="spring-btn px-4 py-2.5 rounded-2xl bg-[#3b82f6] hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i> Buat Materi
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-xs text-slate-400 font-medium shrink-0">Jenjang:</span>
+        <div id="levelPills" class="flex gap-1.5"></div>
+      </div>
+
+      <div id="moduleList" class="space-y-2.5 pt-1"></div>
+    </section>
+
+    <!-- KUIS: PILIHAN MATERI SPESIFIK / CAMPURAN + JUMLAH SOAL 1 - 50 -->
+    <section id="tab-kuis" class="hidden space-y-4">
+      <div class="flex items-center justify-between pt-1">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Kuis Kompetensi</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Pilih materi spesifik atau campuran, lalu atur 1 – 50 soal.</p>
+        </div>
+        <div class="liquid-glass px-3.5 py-2 rounded-full text-xs font-bold text-blue-400">
+          Skor: <span id="quizScoreBadge">0</span>
+        </div>
+      </div>
+
+      <div id="quizSetup" class="space-y-4">
+        <!-- Pilihan Materi Spesifik atau Campuran -->
+        <div class="liquid-glass card-22 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-400">Materi Kuis</div>
+              <div class="text-sm font-bold text-white mt-0.5">Pilih Materi atau Campuran</div>
+            </div>
+            <button onclick="selectMixedQuiz()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-slate-200 spring-btn">
+              Campuran
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-semibold text-slate-400">Filter Bidang</label>
+            <select id="quizBidangSelect" onchange="onQuizBidangChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-white/15 text-sm text-white outline-none focus:border-blue-400">
+              <option value="mixed">Campuran (Semua Bidang &amp; Materi)</option>
+              <option value="manajemen">Manajemen</option>
+              <option value="politik_hukum">Politik &amp; Hukum</option>
+              <option value="matematika">Matematika</option>
+              <option value="biologi">Biologi</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-semibold text-slate-400">Pilih Materi / Kompetensi</label>
+            <select id="quizMateriSelect"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-white/15 text-sm text-white outline-none focus:border-blue-400">
+            </select>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            <button onclick="quickPickMateri('mat-1-2')" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-medium text-slate-300 whitespace-nowrap spring-btn">
+              Bilangan Pecahan
+            </button>
+            <button onclick="quickPickMateri('man-1-1')" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-medium text-slate-300 whitespace-nowrap spring-btn">
+              Fungsi POAC
+            </button>
+            <button onclick="quickPickMateri('politik_hukum-2-5')" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-medium text-slate-300 whitespace-nowrap spring-btn">
+              Hierarki Hukum
+            </button>
+            <button onclick="quickPickMateri('biologi-2-1')" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-medium text-slate-300 whitespace-nowrap spring-btn">
+              Struktur Sel
+            </button>
+          </div>
+
+          <button onclick="startSelectedMateriQuiz()" id="btnStartSelectedQuiz"
+            class="w-full spring-btn py-3 rounded-2xl bg-[#3b82f6] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-4 h-4"></i> Mulai Kuis Materi Terpilih
+          </button>
+        </div>
+
+        <!-- Custom Jumlah Soal 1 - 50 & Level -->
+        <div class="liquid-glass card-22 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-400">Pengaturan Soal</div>
+              <div class="text-sm font-bold text-white mt-0.5">Jumlah Soal (1 – 50)</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="customQuestionCount" type="number" min="1" max="50" value="10"
+                oninput="syncCountFromInput()"
+                class="w-20 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-center text-sm font-extrabold text-white outline-none focus:border-blue-400" />
+              <span class="text-xs text-slate-400 font-semibold">Soal</span>
+            </div>
+          </div>
+
+          <input id="customQuestionRange" type="range" min="1" max="50" value="10"
+            oninput="syncCountFromRange()"
+            class="w-full range-blue cursor-pointer" />
+
+          <div class="flex justify-between items-center gap-1.5 pt-0.5">
+            <button onclick="setQuickCount(1)" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300 spring-btn">1</button>
+            <button onclick="setQuickCount(5)" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300 spring-btn">5</button>
+            <button onclick="setQuickCount(10)" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300 spring-btn">10</button>
+            <button onclick="setQuickCount(20)" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300 spring-btn">20</button>
+            <button onclick="setQuickCount(35)" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300 spring-btn">35</button>
+            <button onclick="setQuickCount(50)" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-slate-300 spring-btn">50</button>
+          </div>
+
+          <div class="pt-1 border-t border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span class="text-xs text-slate-400 font-medium shrink-0">Level:</span>
+            <button onclick="setQuizLevel('Campuran')" data-qlevel="Campuran" class="qlevel-btn px-3 py-1 rounded-full text-xs font-semibold nav-pill-active spring-btn">Campuran</button>
+            <button onclick="setQuizLevel('Dasar')" data-qlevel="Dasar" class="qlevel-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 spring-btn">Dasar</button>
+            <button onclick="setQuizLevel('Menengah')" data-qlevel="Menengah" class="qlevel-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 spring-btn">Menengah</button>
+            <button onclick="setQuizLevel('Tinggi')" data-qlevel="Tinggi" class="qlevel-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 spring-btn">Tinggi</button>
+          </div>
+        </div>
+
+        <!-- Topik Bebas dengan Jumlah Soal 1 - 50 -->
+        <div class="liquid-glass card-22 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">Kuis Topik Bebas (1 – 50 Soal)</span>
+            <span id="aiQuizCountHint" class="text-[11px] font-semibold text-blue-400">10 soal</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="customQuizTopic" type="text" placeholder="Contoh: bilangan pecahan, aljabar..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/10 text-sm text-white placeholder:text-slate-400 outline-none" />
+            <button onclick="startAiQuiz()" id="btnAiQuiz" class="spring-btn px-4 py-2.5 rounded-xl bg-[#3b82f6] text-white text-xs font-bold shrink-0">
+              Mulai Kuis
+            </button>
+          </div>
+          <div id="aiQuizStatus" class="text-[11px] text-slate-400 hidden"></div>
+        </div>
+      </div>
+
+      <!-- Area Bermain Kuis -->
+      <div id="quizPlay" class="hidden liquid-glass card-22 p-5 space-y-5">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-400 gap-2">
+          <span id="quizLabel" class="truncate">Topik</span>
+          <span id="quizProgress" class="shrink-0">1 / 10</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="quizBar" class="h-full bg-[#3b82f6] transition-all duration-300" style="width: 10%"></div>
+        </div>
+        <h3 id="quizQuestion" class="text-base sm:text-lg font-bold leading-snug text-white"></h3>
+        <div id="quizOptions" class="space-y-2.5"></div>
+        <div id="quizExp" class="hidden p-3.5 rounded-2xl bg-blue-500/15 border border-blue-400/25 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+        <div class="flex items-center justify-between pt-1">
+          <button onclick="resetQuiz()" class="text-xs font-semibold text-slate-400 hover:text-white">Kembali</button>
+          <button id="btnNextQ" onclick="nextQuizStep()" class="hidden spring-btn px-5 py-2 rounded-xl bg-[#3b82f6] text-white text-xs font-bold">Lanjut</button>
+        </div>
+      </div>
+
+      <!-- Hasil Akhir Kuis -->
+      <div id="quizDone" class="hidden liquid-glass card-22 p-6 text-center space-y-4">
+        <div class="text-3xl font-extrabold text-blue-400" id="finalScoreText">+0 Poin</div>
+        <p class="text-sm text-slate-300" id="finalSummaryText">Kuis selesai dikerjakan.</p>
+        <button onclick="resetQuiz()" class="spring-btn px-5 py-2.5 rounded-xl bg-[#3b82f6] text-white text-sm font-semibold">Kuis Lagi</button>
+      </div>
+    </section>
+
+    <!-- TANYA AI: LEGA & RAPI PERSIS REFERENSI -->
+    <section id="tab-ai" class="hidden space-y-4">
+      <!-- Kartu Header Tanya Rapi AI -->
+      <div class="liquid-glass card-22 px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3b82f6] to-[#2563eb] text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-600/25">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-base font-extrabold text-white tracking-tight truncate">Tanya Rapi AI</div>
+            <div class="text-xs text-slate-400 leading-snug">Penjelasan kompetensi dasar hingga tingkat tinggi</div>
+          </div>
+        </div>
+
+        <button onclick="resetChat()" class="liquid-glass px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-1.5 shrink-0 spring-btn">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-slate-300"></i>
+          <span>Bersihkan</span>
+        </button>
+      </div>
+
+      <!-- Area Percakapan / Empty State Lega -->
+      <div class="liquid-glass card-22 w-full flex flex-col h-[calc(100dvh-295px)] min-h-[380px] overflow-hidden">
+        <div id="chatBox" class="flex-1 overflow-y-auto auto-scroll px-5 py-6 space-y-4"></div>
+
+        <form onsubmit="onChatSubmit(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2 shrink-0">
+          <div class="flex-1 bg-black/35 border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-2.5 focus-within:border-blue-400/50">
+            <i data-lucide="sparkles" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            <input id="chatInput" type="text" placeholder="Tanyakan kompetensi atau materi..." class="flex-1 bg-transparent text-sm text-white placeholder:text-slate-400 outline-none py-0.5" required />
+          </div>
+          <button type="submit" class="spring-btn w-11 h-11 rounded-2xl bg-[#3b82f6] hover:bg-blue-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Detail Materi -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="liquid-glass w-full sm:max-w-lg rounded-t-[24px] sm:rounded-[24px] p-6 space-y-4 max-h-[85dvh] overflow-y-auto auto-scroll">
+      <div class="flex items-center justify-between">
+        <span id="modalLevelTag" class="text-[11px] font-bold uppercase tracking-wider text-blue-400">LEVEL 01</span>
+        <div class="flex items-center gap-2">
+          <button id="modalFavBtn" onclick="toggleFavoriteCurrent()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center spring-btn">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+          </button>
+          <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center spring-btn">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <h2 id="modalTitle" class="text-xl font-extrabold leading-snug text-white"></h2>
+      <div id="modalBody" class="text-sm text-slate-300 leading-relaxed space-y-3"></div>
+
+      <div class="pt-3 flex gap-2.5 border-t border-white/10">
+        <button id="modalDoneBtn" onclick="toggleDoneCurrent()" class="flex-1 spring-btn py-2.5 rounded-full bg-[#3b82f6] text-white text-xs font-bold">
+          Tandai Dikuasai
+        </button>
+        <button onclick="askCurrentInAi()" class="spring-btn px-4 py-2.5 rounded-full bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tanya AI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Buat Materi AI -->
+  <div id="createAiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass w-full max-w-md rounded-[24px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Buat Materi Baru via AI</h3>
+        <button onclick="closeCreateAiModal()" class="p-1.5 rounded-full bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="aiTopicInput" type="text" placeholder="Contoh: Bilangan Pecahan, Teori Permainan..." class="w-full px-4 py-3 rounded-2xl bg-black/35 border border-white/10 text-sm text-white placeholder:text-slate-400 outline-none" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeCreateAiModal()" class="px-4 py-2 rounded-full text-xs text-slate-400">Batal</button>
+        <button id="btnGenModule" onclick="generateAiModule()" class="spring-btn px-5 py-2 rounded-full bg-[#3b82f6] text-white text-xs font-bold">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ringkasan Roadmap -->
+  <div id="roadmapModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass w-full max-w-md rounded-[24px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Progress Roadmap Belajar</h3>
+        <button onclick="closeRoadmapModal()" class="p-1.5 rounded-full bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="roadmapStatsList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Pill Pancingan Saat Floating Dock Disembunyikan -->
+  <button id="dockPullPill" onclick="setDockHidden(false)" class="md:hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 liquid-glass px-4 py-1 rounded-full text-[11px] font-semibold text-slate-200 opacity-0 pointer-events-none flex items-center gap-1 spring-btn">
+    <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i> Menu
+  </button>
+
+  <!-- Floating Liquid Glass Bottom Navigation -->
+  <nav id="mobileDock" class="md:hidden fixed bottom-3.5 inset-x-4 z-30 liquid-glass rounded-full px-2 py-1.5 max-w-md mx-auto">
+    <div class="flex justify-between items-center gap-1">
+      <button onclick="switchTab('home')" data-nav="home" class="nav-bottom flex-1 py-1.5 px-2 rounded-full flex flex-col items-center gap-1 text-[11px] font-medium text-slate-300/80 spring-btn">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span>Beranda</span>
+      </button>
+      <button onclick="switchTab('materi')" data-nav="materi" class="nav-bottom flex-1 py-1.5 px-2 rounded-full flex flex-col items-center gap-1 text-[11px] font-medium text-slate-300/80 spring-btn">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Materi</span>
+      </button>
+      <button onclick="switchTab('kuis')" data-nav="kuis" class="nav-bottom flex-1 py-1.5 px-2 rounded-full flex flex-col items-center gap-1 text-[11px] font-medium text-slate-300/80 spring-btn">
+        <i data-lucide="check-circle" class="w-4 h-4"></i>
+        <span>Kuis</span>
+      </button>
+      <button onclick="switchTab('ai')" data-nav="ai" class="nav-bottom flex-1 py-1.5 px-2 rounded-full flex flex-col items-center gap-1 text-[11px] font-medium text-slate-300/80 spring-btn">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>Tanya AI</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const store = {
+      mem: {},
+      get(k, d) {
+        try { const v = localStorage.getItem(k); return v !== null ? v : (this.mem[k] ?? d); }
+        catch { return this.mem[k] ?? d; }
+      },
+      set(k, v) {
+        this.mem[k] = String(v);
+        try { localStorage.setItem(k, String(v)); } catch {}
+      }
+    };
+
+    const LEVELS = ['Semua', 'Dasar', 'Menengah', 'Tinggi'];
+
+    const TOPICS = [
+      { id: 'manajemen', name: 'Manajemen' },
+      { id: 'politik_hukum', name: 'Politik & Hukum' },
+      { id: 'matematika', name: 'Matematika' },
+      { id: 'biologi', name: 'Biologi' }
+    ];
+
+    const ROADMAP_SOURCES = [
+      {
+        topic: 'manajemen',
+        levels: [
+          { lvl: 'Level 01 — Fundamental', tier: 'Dasar', items: ['01. Fungsi Manajemen POAC', '02. 14 Prinsip Manajemen Fayol', '03. Konsep Efektif dan Efisien', '04. Sumber Daya Manajemen 6M'] },
+          { lvl: 'Level 02 — Management Skills', tier: 'Dasar', items: ['05. Leadership', '06. Decision Making', '07. Problem Solving', '08. Time Management', '09. Communication', '10. Delegation'] },
+          { lvl: 'Level 03 — Management System', tier: 'Menengah', items: ['11. SMART Goals', '12. SWOT Analysis', '13. SOP (Standard Operating Procedure)', '14. KPI dan OKR', '15. Workflow dan Kanban', '16. PDCA dan RACI Matrix'] },
+          { lvl: 'Level 04 — Business Management', tier: 'Menengah', items: ['17. Strategi Bisnis', '18. Manajemen Keuangan', '19. Manajemen Pemasaran', '20. Manajemen Operasional', '21. Manajemen SDM', '22. Manajemen Risiko'] },
+          { lvl: 'Level 05 — Advanced Management', tier: 'Tinggi', items: ['23. System Thinking (Berpikir Sistem)', '24. Data-Driven Decision Making', '25. Business Process Management', '26. Business Automation', '27. AI Agent Management', '28. Scaling Business'] }
+        ]
+      },
+      {
+        topic: 'politik_hukum',
+        levels: [
+          { lvl: 'Level 01 — Dasar Ilmu Politik', tier: 'Dasar', items: ['01. Pengertian dan Ruang Lingkup Ilmu Politik', '02. Kekuasaan, Otoritas, dan Legitimasi', '03. Negara, Pemerintahan, dan Kedaulatan', '04. Demokrasi dan Sistem Pemerintahan', '05. Ideologi dan Filsafat Politik', '06. Teori Politik Klasik dan Modern'] },
+          { lvl: 'Level 02 — Dasar Ilmu Hukum', tier: 'Dasar', items: ['07. Pengertian, Tujuan, dan Fungsi Hukum', '08. Norma Hukum dan Sumber Hukum', '09. Asas, Subjek, dan Objek Hukum', '10. Sistem Hukum dan Perbandingan Hukum', '11. Hierarki Peraturan Perundang-undangan', '12. Penafsiran dan Penalaran Hukum'] },
+          { lvl: 'Level 03 — Politik & Ketatanegaraan RI', tier: 'Menengah', items: ['13. Sejarah Politik Indonesia dan Reformasi', '14. Pancasila dan UUD NRI Tahun 1945', '15. Lembaga Negara dan Pembagian Kekuasaan', '16. Partai Politik, Pemilu, dan Sistem Perwakilan', '17. Otonomi Daerah dan Desentralisasi', '18. Hak, Kewajiban, dan Partisipasi Warga Negara'] },
+          { lvl: 'Level 04 — Cabang-Cabang Ilmu Hukum', tier: 'Menengah', items: ['19. Hukum Tata Negara', '20. Hukum Administrasi Negara', '21. Hukum Pidana dan Hukum Acara Pidana', '22. Hukum Perdata dan Hukum Acara Perdata', '23. Hukum Bisnis dan Ketenagakerjaan', '24. Hukum Internasional dan Hak Asasi Manusia'] },
+          { lvl: 'Level 05 — Kebijakan Publik & Dinamika Politik', tier: 'Menengah', items: ['25. Perumusan, Implementasi, dan Evaluasi Kebijakan', '26. Ekonomi Politik dan Kepentingan Publik', '27. Birokrasi dan Tata Kelola Pemerintahan', '28. Komunikasi Politik, Media, dan Opini Publik', '29. Kelompok Kepentingan dan Masyarakat Sipil', '30. Etika Politik, Integritas, dan Antikorupsi'] },
+          { lvl: 'Level 06 — Penegakan Hukum & Keadilan', tier: 'Tinggi', items: ['31. Sistem Peradilan dan Lembaga Penegak Hukum', '32. Proses Penyelesaian Perkara dan Pembuktian', '33. Pengujian Peraturan Perundang-undangan', '34. Bantuan Hukum dan Akses terhadap Keadilan', '35. Mediasi, Arbitrase, dan Penyelesaian Sengketa', '36. Perlindungan HAM dan Akuntabilitas Negara'] },
+          { lvl: 'Level 07 — Politik & Hukum Internasional', tier: 'Tinggi', items: ['37. Teori Hubungan Internasional', '38. Diplomasi dan Kebijakan Luar Negeri', '39. Geopolitik dan Keamanan Internasional', '40. Organisasi Internasional dan Perjanjian', '41. Ekonomi Politik Internasional', '42. Hukum Internasional dan Penyelesaian Sengketa'] },
+          { lvl: 'Level 08 — Analisis Politik & Hukum Lanjutan', tier: 'Tinggi', items: ['43. Metodologi Penelitian Politik dan Hukum', '44. Analisis Aktor, Institusi, dan Relasi Kekuasaan', '45. Membaca Peraturan, Putusan, dan Dokumen Resmi', '46. Analisis Kasus Hukum dan Argumentasi Hukum', '47. Verifikasi Informasi, Survei, dan Data Politik', '48. Penulisan Legal Opinion dan Policy Brief'] }
+        ]
+      },
+      {
+        topic: 'matematika',
+        levels: [
+          { lvl: 'Level 01 — Aritmetika & Dasar Bilangan', tier: 'Dasar', items: ['01. Operasi Hitung Bilangan Bulat dan Desimal', '02. Pecahan, Persen, Rasio, dan Proporsi', '03. FPB, KPK, dan Bilangan Prima', '04. Pangkat, Akar, dan Notasi Ilmiah', '05. Satuan, Pengukuran, dan Konversi', '06. Estimasi, Pembulatan, dan Hitung Mental'] },
+          { lvl: 'Level 02 — Aljabar & Fungsi', tier: 'Dasar', items: ['07. Bentuk Aljabar dan Faktorisasi', '08. Persamaan dan Pertidaksamaan Linear', '09. Persamaan Kuadrat dan Polinomial', '10. Sistem Persamaan Linear', '11. Fungsi, Komposisi, Invers, dan Grafik', '12. Eksponen, Logaritma, Barisan, dan Deret'] },
+          { lvl: 'Level 03 — Geometri & Trigonometri', tier: 'Dasar', items: ['13. Sudut, Garis, dan Bangun Datar', '14. Luas, Keliling, Volume, dan Luas Permukaan', '15. Teorema Pythagoras dan Kesebangunan', '16. Geometri Analitik dan Irisan Kerucut', '17. Trigonometri dan Identitas Trigonometri', '18. Vektor dan Transformasi Geometri'] },
+          { lvl: 'Level 04 — Logika & Matematika Diskrit', tier: 'Menengah', items: ['19. Logika Proposisi dan Predikat', '20. Himpunan, Relasi, dan Pemetaan', '21. Teknik Pembuktian dan Induksi Matematika', '22. Permutasi, Kombinasi, dan Pencacahan', '23. Teori Bilangan dan Aritmetika Modular', '24. Teori Graf, Pohon, dan Algoritma Dasar'] },
+          { lvl: 'Level 05 — Kalkulus & Persamaan Diferensial', tier: 'Menengah', items: ['25. Limit dan Kontinuitas', '26. Turunan dan Aplikasi Turunan', '27. Integral Tentu dan Tak Tentu', '28. Barisan dan Deret Tak Hingga', '29. Kalkulus Multivariabel dan Kalkulus Vektor', '30. Persamaan Diferensial Biasa dan Parsial'] },
+          { lvl: 'Level 06 — Aljabar Linear & Struktur Aljabar', tier: 'Menengah', items: ['31. Matriks, Determinan, dan Eliminasi Gauss', '32. Ruang Vektor, Basis, dan Dimensi', '33. Transformasi Linear', '34. Nilai Eigen dan Vektor Eigen', '35. Grup, Subgrup, dan Homomorfisma', '36. Ring, Ideal, Field, dan Faktorisasi'] },
+          { lvl: 'Level 07 — Probabilitas & Statistika', tier: 'Tinggi', items: ['37. Peluang dan Peluang Bersyarat (Bayes)', '38. Variabel Acak dan Distribusi Probabilitas', '39. Statistika Deskriptif dan Visualisasi Data', '40. Estimasi Parameter dan Interval Kepercayaan', '41. Uji Hipotesis Parametrik dan Nonparametrik', '42. Korelasi, Regresi, dan Analisis Data'] },
+          { lvl: 'Level 08 — Matematika Murni Lanjutan', tier: 'Tinggi', items: ['43. Analisis Real dan Pembuktian Konvergensi', '44. Analisis Kompleks dan Fungsi Analitik', '45. Ruang Metrik dan Topologi Dasar', '46. Teori Ukuran dan Integral Lebesgue', '47. Teori Bilangan Lanjutan', '48. Analisis Fungsional Dasar'] },
+          { lvl: 'Level 09 — Matematika Terapan & Komputasi', tier: 'Tinggi', items: ['49. Pemodelan Matematika dan Validasi Model', '50. Metode Numerik dan Analisis Galat', '51. Optimasi Linear dan Nonlinear', '52. Riset Operasi dan Optimasi Kombinatorial', '53. Simulasi, Proses Stokastik, dan Monte Carlo', '54. Komputasi Matematika dengan Python atau R'] }
+        ]
+      },
+      {
+        topic: 'biologi',
+        levels: [
+          { lvl: 'Level 01 — Fundamental & Metode Ilmiah', tier: 'Dasar', items: ['01. Ciri Makhluk Hidup dan Tingkat Organisasi Kehidupan', '02. Cabang Biologi dan Konsep Dasar Kehidupan', '03. Metode Ilmiah, Hipotesis, dan Desain Eksperimen', '04. Biomolekul: Karbohidrat, Lipid, Protein, Asam Nukleat', '05. Enzim, Metabolisme, dan Energi Biologi', '06. Mikroskopi dan Keselamatan Laboratorium'] },
+          { lvl: 'Level 02 — Biologi Sel & Molekuler', tier: 'Dasar', items: ['07. Struktur Sel Prokariotik dan Eukariotik', '08. Organel Sel dan Fungsinya', '09. Membran Sel, Difusi, Osmosis, dan Transpor Aktif', '10. Respirasi Seluler dan Produksi ATP', '11. Siklus Sel, Mitosis, dan Meiosis', '12. DNA, RNA, Sintesis Protein, dan Regulasi Gen'] },
+          { lvl: 'Level 03 — Genetika & Evolusi', tier: 'Menengah', items: ['13. Hukum Mendel dan Pola Pewarisan Sifat', '14. Kromosom, Mutasi, dan Variasi Genetik', '15. Genetika Populasi dan Keseimbangan Hardy-Weinberg', '16. Seleksi Alam, Adaptasi, dan Hanyutan Genetik', '17. Spesiasi dan Bukti Evolusi', '18. Filogenetika dan Kekerabatan Organisme'] },
+          { lvl: 'Level 04 — Keanekaragaman Hayati & Mikrobiologi', tier: 'Menengah', items: ['19. Taksonomi dan Sistem Klasifikasi Organisme', '20. Bakteri dan Archaea', '21. Virus dan Interaksinya dengan Inang', '22. Protista dan Fungi (Jamur)', '23. Keanekaragaman Tumbuhan dan Hewan', '24. Peran Mikroorganisme bagi Kehidupan'] },
+          { lvl: 'Level 05 — Botani & Fisiologi Tumbuhan', tier: 'Menengah', items: ['25. Struktur Akar, Batang, Daun, dan Jaringan Tumbuhan', '26. Fotosintesis dan Faktor yang Memengaruhinya', '27. Transpor Air, Mineral, dan Hasil Fotosintesis', '28. Hormon, Pertumbuhan, dan Respons Tumbuhan', '29. Reproduksi dan Siklus Hidup Tumbuhan', '30. Adaptasi dan Fisiologi Tumbuhan terhadap Lingkungan'] },
+          { lvl: 'Level 06 — Anatomi & Fisiologi Hewan/Manusia', tier: 'Menengah', items: ['31. Jaringan, Organ, dan Sistem Organ', '32. Sistem Pencernaan, Pernapasan, dan Peredaran Darah', '33. Sistem Saraf, Indra, dan Endokrin', '34. Sistem Gerak, Ekskresi, dan Homeostasis', '35. Sistem Reproduksi dan Perkembangan Embrio', '36. Sistem Imun dan Mekanisme Pertahanan Tubuh'] },
+          { lvl: 'Level 07 — Ekologi & Konservasi', tier: 'Tinggi', items: ['37. Individu, Populasi, Komunitas, dan Ekosistem', '38. Rantai Makanan, Jaring Makanan, dan Aliran Energi', '39. Siklus Biogeokimia: Air, Karbon, dan Nitrogen', '40. Interaksi Antarorganisme dan Dinamika Populasi', '41. Bioma, Perubahan Iklim, dan Dampak Pencemaran', '42. Konservasi Biodiversitas dan Restorasi Ekosistem'] },
+          { lvl: 'Level 08 — Biologi Lanjutan', tier: 'Tinggi', items: ['43. Biologi Perkembangan dan Diferensiasi Sel', '44. Biokimia dan Jalur Metabolisme Lanjutan', '45. Genomik, Transkriptomik, dan Proteomik', '46. Imunologi dan Biologi Senyawa', '47. Epigenetika dan Pemrograman Sel', '48. Biologi Sistem dan Bioinformatika'] },
+          { lvl: 'Level 09 — Biologi Terapan & Riset', tier: 'Tinggi', items: ['49. Bioteknologi Konvensional dan Modern', '50. Prinsip Rekayasa Genetika dan Penyuntingan Gen', '51. Penerapan Biologi dalam Kesehatan dan Pertanian', '52. Bioremediasi dan Pemanfaatan Sumber Daya Hayati', '53. Biostatistika, Analisis Data, dan Literatur Ilmiah', '54. Etika Penelitian, Biosafety, dan Komunikasi Ilmiah'] }
+        ]
+      }
+    ];
+
+    const MODULES = [];
+    ROADMAP_SOURCES.forEach((src) => {
+      src.levels.forEach((lvBlock, lIdx) => {
+        lvBlock.items.forEach((rawTitle, iIdx) => {
+          MODULES.push({
+            id: `${src.topic}-${lIdx + 1}-${iIdx + 1}`,
+            topic: src.topic,
+            level: lvBlock.tier,
+            levelHeader: lvBlock.lvl,
+            title: rawTitle,
+            body: `<p>Kompetensi <strong>${rawTitle}</strong> pada <strong>${lvBlock.lvl}</strong> (Jenjang ${lvBlock.tier}).</p>
+                   <p>Pahami konsep utama, prinsip atau rumus/aturan yang berlaku, serta contoh penerapannya dalam studi kasus.</p>`
+          });
+        });
+      });
+    });
+
+    // Soal Spesifik Bilangan Pecahan & Kompetensi Lain
+    const SPECIFIC_QUIZ_BANK = {
+      'mat-1-2': [
+        { q: 'Hasil dari 1/2 + 1/4 adalah...', opts: ['3/4', '2/6', '1/6'], ans: 0, exp: 'Samakan penyebut menjadi 4: 2/4 + 1/4 = 3/4.' },
+        { q: 'Bentuk desimal dari pecahan 3/5 adalah...', opts: ['0,6', '0,35', '0,75'], ans: 0, exp: '3 dibagi 5 sama dengan 0,6 (atau 60%).' },
+        { q: 'Hasil dari 2/3 × 3/4 adalah...', opts: ['1/2', '5/7', '6/7'], ans: 0, exp: '(2 × 3) / (3 × 4) = 6/12 = 1/2.' },
+        { q: 'Hasil pembagian 3/4 : 1/2 sama dengan...', opts: ['3/2 atau 1 1/2', '3/8', '1/4'], ans: 0, exp: 'Membagi pecahan sama dengan mengalikan kebalikannya: 3/4 × 2/1 = 6/4 = 3/2.' },
+        { q: 'Bentuk persen dari pecahan 1/4 adalah...', opts: ['25%', '40%', '14%'], ans: 0, exp: '1/4 × 100% = 25%.' }
+      ],
+      'man-1-1': [
+        { q: 'Fungsi POAC dalam manajemen terdiri dari...', opts: ['Planning, Organizing, Actuating, Controlling', 'Pricing, Operating, Auditing, Closing', 'Planning, Offering, Analyzing, Checking'], ans: 0, exp: 'POAC mencakup perencanaan, pengorganisasian, penggerakan, dan pengendalian.' },
+        { q: 'Tahap menentukan tujuan dan langkah kerja sebelum eksekusi disebut...', opts: ['Planning', 'Controlling', 'Organizing'], ans: 0, exp: 'Planning menetapkan arah, target, dan rencana tindakan.' }
+      ],
+      'politik_hukum-2-5': [
+        { q: 'Prinsip utama dalam hierarki peraturan perundang-undangan adalah...', opts: ['Aturan lebih rendah tidak boleh bertentangan dengan aturan lebih tinggi', 'Aturan daerah selalu mengalahkan undang-undang', 'Semua aturan memiliki kekuatan hukum sama'], ans: 0, exp: 'Dalam hierarki hukum, norma yang lebih rendah bersumber dan tidak boleh bertentangan dengan norma yang lebih tinggi.' }
+      ],
+      'biologi-2-1': [
+        { q: 'Perbedaan utama sel prokariotik dan eukariotik terletak pada...', opts: ['Keberadaan membran inti sel (nukleus)', 'Kemampuan bernapas saja', 'Ukuran ribosom yang selalu sama'], ans: 0, exp: 'Sel eukariotik memiliki membran inti dan organel bermembran, sedangkan prokariotik tidak.' }
+      ]
+    };
+
+    const state = {
+      tab: 'home',
+      filterTopic: 'all',
+      filterLevel: 'Semua',
+      onlyFav: false,
+      activeModId: store.get('rl_last_mod', MODULES[0].id),
+      doneMods: JSON.parse(store.get('rl_done', '[]')),
+      favMods: JSON.parse(store.get('rl_fav', '[]')),
+      score: parseInt(store.get('rl_score', '0'), 10),
+      chat: [],
+      quiz: {
+        count: 10,
+        level: 'Campuran',
+        items: [],
+        idx: 0,
+        gained: 0,
+        locked: false,
+        label: ''
+      },
+      dockHidden: false
+    };
+
+    function clampQuestionCount(val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n)) return 10;
+      return Math.max(1, Math.min(50, n));
+    }
+
+    function applyQuestionCount(val) {
+      const clamped = clampQuestionCount(val);
+      state.quiz.count = clamped;
+      document.getElementById('customQuestionCount').value = clamped;
+      document.getElementById('customQuestionRange').value = clamped;
+      document.getElementById('aiQuizCountHint').textContent = `${clamped} soal`;
+    }
+
+    function syncCountFromInput() {
+      const raw = document.getElementById('customQuestionCount').value;
+      if (raw === '') return;
+      applyQuestionCount(raw);
+    }
+
+    function syncCountFromRange() {
+      applyQuestionCount(document.getElementById('customQuestionRange').value);
+    }
+
+    function setQuickCount(n) {
+      applyQuestionCount(n);
+    }
+
+    function setQuizLevel(lv) {
+      state.quiz.level = lv;
+      document.querySelectorAll('.qlevel-btn').forEach(btn => {
+        const active = btn.dataset.qlevel === lv;
+        btn.classList.toggle('nav-pill-active', active);
+        btn.classList.toggle('bg-white/5', !active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    function populateQuizMateriDropdown(bidangVal = 'mixed') {
+      const select = document.getElementById('quizMateriSelect');
+      const filtered = bidangVal === 'mixed'
+        ? MODULES
+        : MODULES.filter(m => m.topic === bidangVal);
+
+      const optionsHtml = [
+        `<option value="__all_in_scope__">${bidangVal === 'mixed' ? 'Campuran (Semua Materi)' : 'Campuran Materi di Bidang Ini'}</option>`,
+        ...filtered.map(m => {
+          const tName = TOPICS.find(t => t.id === m.topic)?.name || m.topic;
+          return `<option value="${m.id}">${bidangVal === 'mixed' ? `[${tName}] ` : ''}${m.title}</option>`;
+        })
+      ].join('');
+
+      select.innerHTML = optionsHtml;
+    }
+
+    function onQuizBidangChange() {
+      const bidangVal = document.getElementById('quizBidangSelect').value;
+      populateQuizMateriDropdown(bidangVal);
+    }
+
+    function selectMixedQuiz() {
+      document.getElementById('quizBidangSelect').value = 'mixed';
+      populateQuizMateriDropdown('mixed');
+      document.getElementById('quizMateriSelect').value = '__all_in_scope__';
+    }
+
+    function quickPickMateri(modId) {
+      const mod = MODULES.find(m => m.id === modId);
+      if (!mod) return;
+      document.getElementById('quizBidangSelect').value = mod.topic;
+      populateQuizMateriDropdown(mod.topic);
+      document.getElementById('quizMateriSelect').value = mod.id;
+    }
+
+    function buildQuizForSelection(bidangVal, materiVal, desiredCount, desiredLevel) {
+      const count = clampQuestionCount(desiredCount);
+      const items = [];
+
+      if (materiVal && materiVal !== '__all_in_scope__') {
+        const mod = MODULES.find(m => m.id === materiVal);
+        const specificPool = SPECIFIC_QUIZ_BANK[materiVal] || [];
+        let i = 0;
+        while (items.length < count) {
+          if (i < specificPool.length) {
+            items.push({ ...specificPool[i] });
+          } else if (mod) {
+            const step = items.length + 1;
+            items.push({
+              q: `[${mod.title}] Soal ${step} (${desiredLevel}): Konsep utama pada kompetensi ini berkaitan dengan...`,
+              opts: [
+                `Pemahaman prinsip dan penerapan ${mod.title}`,
+                'Menghafal tanpa memahami aturan atau konsep',
+                'Mengabaikan langkah penyelesaian'
+              ],
+              ans: 0,
+              exp: `Menguasai konsep inti dan langkah penerapan pada "${mod.title}" (${mod.levelHeader}) sangat penting.`
+            });
+          }
+          i++;
+        }
+        return {
+          items: items.slice(0, count),
+          label: mod ? `${mod.title}` : 'Materi Terpilih'
+        };
+      }
+
+      // Mode Campuran (bidang tertentu atau semua bidang)
+      const scopedMods = MODULES.filter(m => {
+        const bOk = bidangVal === 'mixed' || m.topic === bidangVal;
+        const lOk = desiredLevel === 'Campuran' || m.level === desiredLevel;
+        return bOk && lOk;
+      });
+      const poolMods = scopedMods.length ? scopedMods : MODULES.filter(m => bidangVal === 'mixed' || m.topic === bidangVal);
+
+      const allSpecific = [];
+      poolMods.forEach(m => {
+        if (SPECIFIC_QUIZ_BANK[m.id]) {
+          SPECIFIC_QUIZ_BANK[m.id].forEach(qItem => {
+            allSpecific.push({ ...qItem, titleRef: m.title });
+          });
+        }
+      });
+
+      let idx = 0;
+      while (items.length < count) {
+        if (idx < allSpecific.length) {
+          items.push({ ...allSpecific[idx] });
+        } else {
+          const mod = poolMods[idx % poolMods.length];
+          const tName = TOPICS.find(t => t.id === mod.topic)?.name || mod.topic;
+          items.push({
+            q: `[Campuran • ${tName}] Fokus utama mempelajari "${mod.title}" adalah...`,
+            opts: [
+              'Memahami konsep inti dan penerapannya',
+              'Menghafal tanpa memahami konteks',
+              'Mengabaikan prinsip dasar bidang ilmu'
+            ],
+            ans: 0,
+            exp: `Kompetensi "${mod.title}" (${mod.levelHeader}) dikuasai dengan memahami prinsip dan penerapannya.`
+          });
+        }
+        idx++;
+      }
+
+      const bidangName = bidangVal === 'mixed' ? 'Campuran Semua Bidang' : `Campuran ${TOPICS.find(t => t.id === bidangVal)?.name || bidangVal}`;
+      return {
+        items: items.slice(0, count),
+        label: `${bidangName} • ${desiredLevel}`
+      };
+    }
+
+    function startSelectedMateriQuiz() {
+      const bidangVal = document.getElementById('quizBidangSelect').value;
+      const materiVal = document.getElementById('quizMateriSelect').value;
+      const count = clampQuestionCount(document.getElementById('customQuestionCount').value);
+      applyQuestionCount(count);
+
+      const built = buildQuizForSelection(bidangVal, materiVal, count, state.quiz.level);
+      beginQuiz(built.items, built.label);
+    }
+
+    (function initDockGesture() {
+      const dock = document.getElementById('mobileDock');
+      const pill = document.getElementById('dockPullPill');
+      let startY = 0;
+
+      dock.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+      dock.addEventListener('touchend', (e) => {
+        if (e.changedTouches[0].clientY - startY > 28) setDockHidden(true);
+      }, { passive: true });
+
+      pill.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+      pill.addEventListener('touchend', (e) => {
+        if (e.changedTouches[0].clientY - startY < -16) setDockHidden(false);
+      }, { passive: true });
+    })();
+
+    function setDockHidden(hidden) {
+      state.dockHidden = hidden;
+      document.getElementById('mobileDock').classList.toggle('dock-hidden', hidden);
+      const pill = document.getElementById('dockPullPill');
+      pill.style.opacity = hidden ? '1' : '0';
+      pill.style.pointerEvents = hidden ? 'auto' : 'none';
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      ['home', 'materi', 'kuis', 'ai'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+      });
+
+      document.querySelectorAll('.nav-bottom').forEach(btn => {
+        btn.classList.toggle('nav-pill-active', btn.dataset.nav === tab);
+      });
+
+      document.querySelectorAll('.nav-top').forEach(btn => {
+        btn.classList.toggle('nav-pill-active', btn.dataset.nav === tab);
+      });
+
+      if (tab === 'home') renderContinueCard();
+      if (tab === 'materi') renderMateriView();
+      if (tab === 'ai') renderChat();
+      lucide.createIcons();
+    }
+
+    function renderContinueCard() {
+      const current = MODULES.find(m => m.id === state.activeModId) || MODULES[0];
+      const topicObj = TOPICS.find(t => t.id === current.topic) || TOPICS[0];
+      const sameTopicMods = MODULES.filter(m => m.topic === current.topic);
+      const doneCount = sameTopicMods.filter(m => state.doneMods.includes(m.id)).length;
+      const pct = Math.max(20, Math.min(100, Math.round(((doneCount + 1) / sameTopicMods.length) * 100)));
+
+      document.getElementById('continueTopicTitle').textContent = topicObj.name;
+      document.getElementById('continueLevelSubtitle').textContent = current.levelHeader;
+      document.getElementById('continueProgressBar').style.width = `${pct}%`;
+    }
+
+    function continueLastStudy() {
+      const current = MODULES.find(m => m.id === state.activeModId) || MODULES[0];
+      openModuleDetail(current.id);
+    }
+
+    function focusQuickAsk() {
+      switchTab('home');
+      document.getElementById('homeAskInput')?.focus();
+    }
+
+    function openMateriAll() {
+      state.onlyFav = false;
+      state.filterTopic = 'all';
+      state.filterLevel = 'Semua';
+      switchTab('materi');
+    }
+
+    function openFavorites() {
+      state.onlyFav = true;
+      state.filterTopic = 'all';
+      state.filterLevel = 'Semua';
+      switchTab('materi');
+    }
+
+    function renderMateriView() {
+      document.getElementById('materiDoneCount').textContent = state.doneMods.length;
+      document.getElementById('materiTotalCount').textContent = MODULES.length;
+
+      const pills = [{ id: 'all', name: 'Semua' }, ...TOPICS];
+      document.getElementById('categoryPills').innerHTML = pills.map(p => {
+        const active = !state.onlyFav && state.filterTopic === p.id;
+        return `<button onclick="setFilterTopic('${p.id}')" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap spring-btn ${active ? 'nav-pill-active' : 'liquid-glass text-slate-300'}">${p.name}</button>`;
+      }).join('');
+
+      document.getElementById('levelPills').innerHTML = LEVELS.map(lv => {
+        const active = state.filterLevel === lv;
+        return `<button onclick="setFilterLevel('${lv}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap spring-btn ${active ? 'nav-pill-active' : 'liquid-glass text-slate-300'}">${lv}</button>`;
+      }).join('');
+
+      renderMateriList();
+    }
+
+    function renderMateriList() {
+      const query = (document.getElementById('searchMateriInput')?.value || '').toLowerCase().trim();
+      const list = MODULES.filter(m => {
+        const matchTopic = state.onlyFav ? state.favMods.includes(m.id) : (state.filterTopic === 'all' || m.topic === state.filterTopic);
+        const matchLevel = state.filterLevel === 'Semua' || m.level === state.filterLevel;
+        const matchQuery = !query || m.title.toLowerCase().includes(query) || m.levelHeader.toLowerCase().includes(query);
+        return matchTopic && matchLevel && matchQuery;
+      });
+
+      const container = document.getElementById('moduleList');
+      if (!list.length) {
+        container.innerHTML = `<div class="liquid-glass card-22 p-6 text-center text-xs text-slate-400">${state.onlyFav ? 'Belum ada materi favorit.' : 'Kompetensi tidak ditemukan.'}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => {
+        const isDone = state.doneMods.includes(m.id);
+        return `
+          <button onclick="openModuleDetail('${m.id}')" class="w-full text-left liquid-glass card-22 p-4 flex items-center justify-between gap-3 spring-btn hover:border-blue-400/35">
+            <div class="min-w-0 space-y-0.5">
+              <div class="text-[11px] font-medium text-slate-400 truncate">${m.levelHeader}</div>
+              <div class="font-bold text-sm text-white truncate">${m.title}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${isDone ? 'bg-blue-500/25 text-blue-300' : 'bg-white/5 text-slate-300'}">
+              ${isDone ? 'Selesai' : m.level}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFilterTopic(id) {
+      state.onlyFav = false;
+      state.filterTopic = id;
+      renderMateriView();
+    }
+
+    function setFilterLevel(lv) {
+      state.filterLevel = lv;
+      renderMateriView();
+    }
+
+    function openModuleDetail(id) {
+      state.activeModId = id;
+      store.set('rl_last_mod', id);
+      renderContinueCard();
+
+      const mod = MODULES.find(m => m.id === id);
+      if (!mod) return;
+
+      document.getElementById('modalLevelTag').textContent = `${mod.levelHeader} • ${mod.level}`;
+      document.getElementById('modalTitle').textContent = mod.title;
+      document.getElementById('modalBody').innerHTML = mod.body;
+
+      const isDone = state.doneMods.includes(mod.id);
+      const doneBtn = document.getElementById('modalDoneBtn');
+      doneBtn.textContent = isDone ? 'Sudah Dikuasai' : 'Tandai Dikuasai (+10)';
+      doneBtn.className = `flex-1 spring-btn py-2.5 rounded-full text-white text-xs font-bold ${isDone ? 'bg-emerald-600' : 'bg-[#3b82f6]'}`;
+
+      const isFav = state.favMods.includes(mod.id);
+      const favBtn = document.getElementById('modalFavBtn');
+      favBtn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-rose-400 fill-current' : 'text-slate-300'}"></i>`;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function toggleDoneCurrent() {
+      const id = state.activeModId;
+      const idx = state.doneMods.indexOf(id);
+      if (idx === -1) { state.doneMods.push(id); state.score += 10; }
+      else { state.doneMods.splice(idx, 1); }
+      store.set('rl_done', JSON.stringify(state.doneMods));
+      store.set('rl_score', state.score);
+      document.getElementById('quizScoreBadge').textContent = state.score;
+      renderContinueCard();
+      if (state.tab === 'materi') renderMateriView();
+      openModuleDetail(id);
+    }
+
+    function toggleFavoriteCurrent() {
+      const id = state.activeModId;
+      const idx = state.favMods.indexOf(id);
+      if (idx === -1) state.favMods.push(id);
+      else state.favMods.splice(idx, 1);
+      store.set('rl_fav', JSON.stringify(state.favMods));
+      openModuleDetail(id);
+    }
+
+    function askCurrentInAi() {
+      const mod = MODULES.find(m => m.id === state.activeModId);
+      closeDetailModal();
+      switchTab('ai');
+      if (mod) {
+        sendPrompt(`Jelaskan kompetensi "${mod.title}" (${mod.levelHeader}) secara ringkas, jelas, dan berikan contoh nyatanya.`);
+      }
+    }
+
+    function openCreateAiModal() {
+      document.getElementById('createAiModal').classList.remove('hidden');
+    }
+
+    function closeCreateAiModal() {
+      document.getElementById('createAiModal').classList.add('hidden');
+    }
+
+    async function generateAiModule() {
+      const input = document.getElementById('aiTopicInput');
+      const topic = input.value.trim();
+      if (!topic) return;
+      const btn = document.getElementById('btnGenModule');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      const lv = state.filterLevel === 'Semua' ? 'Dasar' : state.filterLevel;
+      const text = await callAI(`Buatkan penjelasan materi pembelajaran tentang "${topic}" jenjang ${lv} dalam Bahasa Indonesia yang ringkas dan jelas.`);
+      const id = 'ai-' + Date.now();
+      MODULES.unshift({
+        id,
+        topic: state.filterTopic === 'all' ? 'manajemen' : state.filterTopic,
+        level: lv,
+        levelHeader: `AI Custom — ${lv}`,
+        title: topic,
+        body: `<p>${formatText(text)}</p>`
+      });
+      state.activeModId = id;
+      store.set('rl_last_mod', id);
+      input.value = '';
+      btn.disabled = false;
+      btn.textContent = 'Generate';
+      closeCreateAiModal();
+      populateQuizMateriDropdown(document.getElementById('quizBidangSelect').value);
+      renderContinueCard();
+      renderMateriView();
+    }
+
+    function openRoadmapModal() {
+      const container = document.getElementById('roadmapStatsList');
+      container.innerHTML = TOPICS.map(t => {
+        const total = MODULES.filter(m => m.topic === t.id).length;
+        const done = MODULES.filter(m => m.topic === t.id && state.doneMods.includes(m.id)).length;
+        const pct = Math.round((done / total) * 100);
+        return `
+          <div onclick="closeRoadmapModal(); setFilterTopic('${t.id}'); switchTab('materi');" class="liquid-glass rounded-2xl p-3.5 cursor-pointer space-y-2 spring-btn">
+            <div class="flex justify-between text-xs font-bold text-white">
+              <span>${t.name}</span>
+              <span class="text-blue-400">${done} / ${total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full bg-[#3b82f6]" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('roadmapModal').classList.remove('hidden');
+    }
+
+    function closeRoadmapModal() {
+      document.getElementById('roadmapModal').classList.add('hidden');
+    }
+
+    function renderQuizSetup() {
+      applyQuestionCount(document.getElementById('customQuestionCount').value);
+      populateQuizMateriDropdown(document.getElementById('quizBidangSelect').value);
+    }
+
+    function beginQuiz(items, label) {
+      state.quiz = { ...state.quiz, items, idx: 0, gained: 0, locked: false, label };
+      document.getElementById('quizSetup').classList.add('hidden');
+      document.getElementById('quizDone').classList.add('hidden');
+      document.getElementById('quizPlay').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const { items, idx, label } = state.quiz;
+      const item = items[idx];
+      state.quiz.locked = false;
+      document.getElementById('quizLabel').textContent = label;
+      document.getElementById('quizProgress').textContent = `${idx + 1} / ${items.length}`;
+      document.getElementById('quizBar').style.width = `${Math.round(((idx + 1) / items.length) * 100)}%`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizExp').classList.add('hidden');
+      document.getElementById('btnNextQ').classList.add('hidden');
+
+      document.getElementById('quizOptions').innerHTML = item.opts.map((o, i) => `
+        <button onclick="chooseOpt(${i})" id="qopt-${i}" class="w-full text-left p-3.5 rounded-2xl bg-black/35 border border-white/10 text-sm font-medium text-white spring-btn">
+          ${o}
+        </button>
+      `).join('');
+    }
+
+    function chooseOpt(i) {
+      if (state.quiz.locked) return;
+      state.quiz.locked = true;
+      const item = state.quiz.items[state.quiz.idx];
+      const right = i === item.ans;
+      if (right) state.quiz.gained += 10;
+
+      item.opts.forEach((_, idx) => {
+        const el = document.getElementById('qopt-' + idx);
+        el.disabled = true;
+        if (idx === item.ans) el.classList.add('!bg-emerald-500/20', '!border-emerald-400', 'font-bold');
+        else if (idx === i) el.classList.add('!bg-rose-500/20', '!border-rose-400');
+      });
+
+      const exp = document.getElementById('quizExp');
+      exp.textContent = (right ? 'Benar (+10). ' : 'Pembahasan: ') + item.exp;
+      exp.classList.remove('hidden');
+
+      const next = document.getElementById('btnNextQ');
+      next.textContent = state.quiz.idx + 1 < state.quiz.items.length ? 'Lanjut' : 'Selesai';
+      next.classList.remove('hidden');
+    }
+
+    function nextQuizStep() {
+      if (state.quiz.idx + 1 < state.quiz.items.length) {
+        state.quiz.idx++;
+        showQuestion();
+      } else {
+        state.score += state.quiz.gained;
+        store.set('rl_score', state.score);
+        document.getElementById('quizScoreBadge').textContent = state.score;
+        document.getElementById('quizPlay').classList.add('hidden');
+        document.getElementById('quizDone').classList.remove('hidden');
+        document.getElementById('finalScoreText').textContent = `+${state.quiz.gained} Poin`;
+        document.getElementById('finalSummaryText').textContent = `${state.quiz.items.length} soal (${state.quiz.label}) selesai dikerjakan.`;
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quizPlay').classList.add('hidden');
+      document.getElementById('quizDone').classList.add('hidden');
+      document.getElementById('quizSetup').classList.remove('hidden');
+    }
+
+    async function startAiQuiz() {
+      const topic = document.getElementById('customQuizTopic').value.trim();
+      if (!topic) return;
+      const count = clampQuestionCount(document.getElementById('customQuestionCount').value);
+      applyQuestionCount(count);
+
+      const btn = document.getElementById('btnAiQuiz');
+      const statusEl = document.getElementById('aiQuizStatus');
+      btn.disabled = true;
+      btn.textContent = '...';
+      statusEl.classList.remove('hidden');
+
+      const collected = [];
+      const batchSize = Math.min(count, 10);
+      const batches = Math.ceil(count / batchSize);
+
+      for (let b = 0; b < batches; b++) {
+        const needed = Math.min(batchSize, count - collected.length);
+        statusEl.textContent = `Menyusun soal AI (${collected.length}/${count})...`;
+        try {
+          const prompt = `Buat ${needed} soal pilihan ganda (3 opsi) tentang "${topic}" (level: ${state.quiz.level}) dalam Bahasa Indonesia. Balas HANYA JSON array: [{"q":"...","opts":["A","B","C"],"ans":0,"exp":"..."}]`;
+          const raw = await callAI(prompt);
+          const match = raw.match(/\[[\s\S]*\]/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(item => {
+                if (item && item.q && Array.isArray(item.opts) && item.opts.length >= 2) {
+                  collected.push({
+                    q: item.q,
+                    opts: item.opts.slice(0, 3),
+                    ans: typeof item.ans === 'number' ? item.ans : 0,
+                    exp: item.exp || `Penjelasan konsep "${topic}".`
+                  });
+                }
+              });
+            }
+          }
+        } catch {}
+        if (collected.length >= count) break;
+      }
+
+      let idxPad = 1;
+      while (collected.length < count) {
+        collected.push({
+          q: `Pertanyaan ${idxPad} tentang "${topic}" (${state.quiz.level}): Aspek manakah yang paling penting dikuasai?`,
+          opts: [
+            `Konsep dasar dan penerapan ${topic}`,
+            'Menghafal istilah tanpa memahami makna',
+            'Mengabaikan bukti dan analisis'
+          ],
+          ans: 0,
+          exp: `Memahami konsep dasar dan penerapan ${topic} membantu penguasaan materi secara menyeluruh.`
+        });
+        idxPad++;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Mulai Kuis';
+      statusEl.classList.add('hidden');
+      beginQuiz(collected.slice(0, count), `${topic} • ${state.quiz.level}`);
+    }
+
+    // Chat AI Lega Persis Referensi
+    async function callAI(prompt) {
+      try {
+        const res = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [
+              { role: 'system', content: 'Kamu adalah Rapi AI, asisten belajar yang jelas, ringkas, dan terarah sesuai roadmap Manajemen, Politik & Hukum, Matematika, dan Biologi dalam Bahasa Indonesia.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        });
+        if (res.ok) {
+          const t = await res.text();
+          if (t && t.trim()) return t.trim();
+        }
+      } catch {}
+      return 'Maaf, koneksi AI sedang tidak tersedia. Coba beberapa saat lagi.';
+    }
+
+    function formatText(t) {
+      return t
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatBox');
+      if (!state.chat.length) {
+        box.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-4 space-y-5">
+            <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#60a5fa] via-[#3b82f6] to-[#6366f1] flex items-center justify-center text-white shadow-xl shadow-blue-600/20">
+              <i data-lucide="message-circle" class="w-8 h-8 fill-current"></i>
+            </div>
+            <div class="space-y-1.5 max-w-xs">
+              <h2 class="text-xl font-extrabold text-white">Halo! 👋</h2>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                Silakan tanyakan kompetensi apa pun dari Manajemen, Politik &amp; Hukum, Matematika, maupun Biologi.
+              </p>
+            </div>
+            <div class="w-full max-w-sm space-y-2.5 text-left pt-1">
+              <div class="text-xs text-slate-400 font-medium pl-1">Contoh pertanyaan:</div>
+              <button onclick="sendPrompt('Jelaskan konsep turunan fungsi')" class="w-full liquid-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-200 hover:border-blue-400/40 spring-btn">
+                <span class="flex items-center gap-3 min-w-0">
+                  <i data-lucide="book-open" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  <span class="truncate">Jelaskan konsep turunan fungsi</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </button>
+              <button onclick="sendPrompt('Apa itu asas legalitas dalam hukum?')" class="w-full liquid-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-200 hover:border-blue-400/40 spring-btn">
+                <span class="flex items-center gap-3 min-w-0">
+                  <i data-lucide="scale" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  <span class="truncate">Apa itu asas legalitas dalam hukum?</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </button>
+              <button onclick="sendPrompt('Bagaimana proses fotosintesis?')" class="w-full liquid-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-200 hover:border-blue-400/40 spring-btn">
+                <span class="flex items-center gap-3 min-w-0">
+                  <i data-lucide="sprout" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                  <span class="truncate">Bagaimana proses fotosintesis?</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      box.innerHTML = state.chat.map(m => m.role === 'user'
+        ? `<div class="flex justify-end"><div class="bg-[#3b82f6] text-white px-4 py-3 rounded-[22px] rounded-br-md max-w-[82%] text-sm leading-relaxed">${formatText(m.text)}</div></div>`
+        : `<div class="flex justify-start"><div class="liquid-glass px-4 py-3 rounded-[22px] rounded-bl-md max-w-[88%] text-sm text-slate-200 leading-relaxed">${formatText(m.text)}</div></div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function submitFromHome(e) {
+      e.preventDefault();
+      const input = document.getElementById('homeAskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      switchTab('ai');
+      sendPrompt(val);
+    }
+
+    function onChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendPrompt(val);
+    }
+
+    async function sendPrompt(text) {
+      state.chat.push({ role: 'user', text });
+      renderChat();
+
+      const loadingId = 'ld-' + Date.now();
+      document.getElementById('chatBox').insertAdjacentHTML('beforeend',
+        `<div id="${loadingId}" class="flex justify-start"><div class="liquid-glass px-4 py-2.5 rounded-[22px] text-sm text-slate-400">Mengetik...</div></div>`
+      );
+      const reply = await callAI(text);
+      document.getElementById(loadingId)?.remove();
+      state.chat.push({ role: 'ai', text: reply });
+      renderChat();
+    }
+
+    function resetChat() {
+      state.chat = [];
+      renderChat();
+    }
+
+    document.getElementById('quizScoreBadge').textContent = state.score;
+    renderContinueCard();
+    renderQuizSetup();
+    renderChat();
+    switchTab('home');
+    lucide.createIcons();
+  </script>
+</body>
+</html>
