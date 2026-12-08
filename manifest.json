@@ -1,0 +1,26 @@
+{
+  "name": "Rapi Learn",
+  "short_name": "Rapi Learn",
+  "id": "/rapi-learn/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "orientation": "portrait-primary",
+  "description": "Aplikasi pembelajaran Rapi Learn dengan materi terstruktur, kuis custom 1-50 soal, dan Tanya Rapi AI.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135755.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135755.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
